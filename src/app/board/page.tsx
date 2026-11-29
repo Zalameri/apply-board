@@ -15,5 +15,13 @@ export default async function BoardPage() {
   const user = userFromToken(db, jar.get(SESSION_COOKIE)?.value);
   if (!user) redirect("/");
   const apps = listApplications(db, user.id);
-  return <Board lang={normalizeLang(jar.get(LANG_COOKIE)?.value)} email={user.email} isDemo={user.is_demo} initial={apps} initialStats={computeStats(apps, todayIso())} />;
+  return (
+    <Board
+      lang={normalizeLang(jar.get(LANG_COOKIE)?.value)}
+      email={user.email}
+      isDemo={user.is_demo}
+      initial={apps}
+      initialStats={computeStats(apps, todayIso())}
+    />
+  );
 }

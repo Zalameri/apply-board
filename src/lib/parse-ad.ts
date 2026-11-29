@@ -14,7 +14,20 @@ export interface ParsedAd {
 
 export const MAX_AD_LENGTH = 12000;
 
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
 
 function isoDate(y: number, m: number, d: number): string | null {
   const dt = new Date(Date.UTC(y, m - 1, d));
@@ -29,10 +42,24 @@ export function findDate(s: string, today: string): string | null {
   m = s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
   if (m) return isoDate(+m[3], +m[2], +m[1]);
   const monthRe = MONTHS.map((x) => x.slice(0, 3) + "[a-z]*").join("|");
-  m = s.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${monthRe})\\.?,?\\s+(\\d{4})\\b`, "i"));
-  if (m) return isoDate(+m[3], MONTHS.findIndex((x) => x.startsWith(m![2].slice(0, 3).toLowerCase())) + 1, +m[1]);
-  m = s.match(new RegExp(`\\b(${monthRe})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`, "i"));
-  if (m) return isoDate(+m[3], MONTHS.findIndex((x) => x.startsWith(m![1].slice(0, 3).toLowerCase())) + 1, +m[2]);
+  m = s.match(
+    new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${monthRe})\\.?,?\\s+(\\d{4})\\b`, "i"),
+  );
+  if (m)
+    return isoDate(
+      +m[3],
+      MONTHS.findIndex((x) => x.startsWith(m![2].slice(0, 3).toLowerCase())) + 1,
+      +m[1],
+    );
+  m = s.match(
+    new RegExp(`\\b(${monthRe})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`, "i"),
+  );
+  if (m)
+    return isoDate(
+      +m[3],
+      MONTHS.findIndex((x) => x.startsWith(m![1].slice(0, 3).toLowerCase())) + 1,
+      +m[2],
+    );
   void today;
   return null;
 }
@@ -40,9 +67,39 @@ export function findDate(s: string, today: string): string | null {
 const LABEL = (names: string) => new RegExp(`^\\s*(?:${names})\\s*[:\\-–]\\s*(.+)$`, "im");
 
 const SKILLS = [
-  "Python", "JavaScript", "TypeScript", "Java", "C++", "C#", "Go", "Rust", "SQL", "React", "Node.js", "Next.js", "Django",
-  "Flask", "Docker", "Git", "Linux", "AWS", "Azure", "Machine Learning", "Data Structures", "Algorithms", "REST", "HTML", "CSS",
-  "PyTorch", "TensorFlow", "Pandas", "PostgreSQL", "MySQL", "MongoDB", "Kubernetes", "CI/CD",
+  "Python",
+  "JavaScript",
+  "TypeScript",
+  "Java",
+  "C++",
+  "C#",
+  "Go",
+  "Rust",
+  "SQL",
+  "React",
+  "Node.js",
+  "Next.js",
+  "Django",
+  "Flask",
+  "Docker",
+  "Git",
+  "Linux",
+  "AWS",
+  "Azure",
+  "Machine Learning",
+  "Data Structures",
+  "Algorithms",
+  "REST",
+  "HTML",
+  "CSS",
+  "PyTorch",
+  "TensorFlow",
+  "Pandas",
+  "PostgreSQL",
+  "MySQL",
+  "MongoDB",
+  "Kubernetes",
+  "CI/CD",
 ];
 
 function mentions(text: string, skill: string): boolean {
@@ -55,11 +112,15 @@ function bulletLines(text: string): string[] {
   let inReq = false;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
-    if (/^(requirements?|qualifications?|what you('|’)ll need|you have|skills)\b.*:?$/i.test(line) && line.length < 50) {
+    if (
+      /^(requirements?|qualifications?|what you('|’)ll need|you have|skills)\b.*:?$/i.test(line) &&
+      line.length < 50
+    ) {
       inReq = true;
       continue;
     }
-    if (inReq && /^(responsibilities|benefits|about|what we offer|how to apply)\b/i.test(line)) inReq = false;
+    if (inReq && /^(responsibilities|benefits|about|what we offer|how to apply)\b/i.test(line))
+      inReq = false;
     const bullet = line.match(/^(?:[-•*·]|\d+[.)])\s+(.+)$/);
     if (inReq && bullet) out.push(bullet[1].slice(0, 200));
   }
@@ -68,7 +129,10 @@ function bulletLines(text: string): string[] {
 
 export function parseJobAd(text: string, today: string): ParsedAd {
   const t = text.slice(0, MAX_AD_LENGTH);
-  const lines = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = t
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 
   let role = LABEL("role|position|job title|title")?.exec(t)?.[1]?.trim() ?? "";
   let company = LABEL("company|employer|organi[sz]ation")?.exec(t)?.[1]?.trim() ?? "";
@@ -89,7 +153,9 @@ export function parseJobAd(text: string, today: string): ParsedAd {
 
   let deadline: string | null = null;
   for (const line of t.split(/\r?\n/)) {
-    if (/deadline|apply (?:by|before)|applications? (?:close|due)|closing date|due date/i.test(line)) {
+    if (
+      /deadline|apply (?:by|before)|applications? (?:close|due)|closing date|due date/i.test(line)
+    ) {
       deadline = findDate(line, today);
       if (deadline) break;
     }
@@ -100,9 +166,11 @@ export function parseJobAd(text: string, today: string): ParsedAd {
   const skills = SKILLS.filter((s) => mentions(t, s)).slice(0, 8);
 
   const checklist: string[] = [];
-  if (skills.length) checklist.push(`Show a project or experience that uses: ${skills.join(", ")}.`);
+  if (skills.length)
+    checklist.push(`Show a project or experience that uses: ${skills.join(", ")}.`);
   for (const r of requirements.slice(0, 3)) checklist.push(`Prepare evidence for: ${r}`);
-  if (company) checklist.push(`Read what ${company} builds and write one sentence on why you want to join.`);
+  if (company)
+    checklist.push(`Read what ${company} builds and write one sentence on why you want to join.`);
   if (deadline) checklist.push(`Send the application before ${deadline}.`);
   checklist.push("Tailor your CV: put the most relevant project at the top.");
   checklist.push("Prepare two questions to ask the interviewer.");

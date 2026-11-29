@@ -18,7 +18,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={dirOf(lang)}>
       <body>
-        <a className="skip" href="#main">{messages[lang].skip}</a>
+        <a className="skip" href="#main">
+          {messages[lang].skip}
+        </a>
         <main id="main">{children}</main>
         <RegisterServiceWorker />
       </body>

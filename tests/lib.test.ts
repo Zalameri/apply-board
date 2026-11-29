@@ -14,7 +14,10 @@ import { seedDemoApplications } from "@/lib/seed";
 import { freshDb } from "./helpers";
 
 function userId(db: ReturnType<typeof freshDb>, email = "a@x.com") {
-  return Number(db.prepare("INSERT INTO users (email, password_hash) VALUES (?, 'x')").run(email).lastInsertRowid);
+  return Number(
+    db.prepare("INSERT INTO users (email, password_hash) VALUES (?, 'x')").run(email)
+      .lastInsertRowid,
+  );
 }
 
 describe("validation", () => {
@@ -24,10 +27,18 @@ describe("validation", () => {
     expect(applicationInput.safeParse({ company: "", role: "x" }).success).toBe(false);
   });
   it("rejects impossible dates, unknown statuses and javascript: URLs", () => {
-    expect(applicationInput.safeParse({ company: "a", role: "b", deadline: "2026-02-31" }).success).toBe(false);
-    expect(applicationInput.safeParse({ company: "a", role: "b", deadline: "2026-02-28" }).success).toBe(true);
-    expect(applicationInput.safeParse({ company: "a", role: "b", status: "hired" }).success).toBe(false);
-    expect(applicationInput.safeParse({ company: "a", role: "b", url: "javascript:alert(1)" }).success).toBe(false);
+    expect(
+      applicationInput.safeParse({ company: "a", role: "b", deadline: "2026-02-31" }).success,
+    ).toBe(false);
+    expect(
+      applicationInput.safeParse({ company: "a", role: "b", deadline: "2026-02-28" }).success,
+    ).toBe(true);
+    expect(applicationInput.safeParse({ company: "a", role: "b", status: "hired" }).success).toBe(
+      false,
+    );
+    expect(
+      applicationInput.safeParse({ company: "a", role: "b", url: "javascript:alert(1)" }).success,
+    ).toBe(false);
   });
 });
 
@@ -86,16 +97,45 @@ describe("stats", () => {
   it("counts statuses, response rate and upcoming deadlines relative to today", () => {
     const db = freshDb();
     const u = userId(db);
-    createApplication(db, u, { company: "W", role: "r", status: "wishlist", deadline: "2026-12-05" });
-    createApplication(db, u, { company: "A", role: "r", status: "applied", deadline: "2026-11-30" });
+    createApplication(db, u, {
+      company: "W",
+      role: "r",
+      status: "wishlist",
+      deadline: "2026-12-05",
+    });
+    createApplication(db, u, {
+      company: "A",
+      role: "r",
+      status: "applied",
+      deadline: "2026-11-30",
+    });
     createApplication(db, u, { company: "I", role: "r", status: "interview" });
-    createApplication(db, u, { company: "R", role: "r", status: "rejected", deadline: "2026-11-27" });
-    createApplication(db, u, { company: "Far", role: "r", status: "applied", deadline: "2027-03-01" });
+    createApplication(db, u, {
+      company: "R",
+      role: "r",
+      status: "rejected",
+      deadline: "2026-11-27",
+    });
+    createApplication(db, u, {
+      company: "Far",
+      role: "r",
+      status: "applied",
+      deadline: "2027-03-01",
+    });
     const s = computeStats(listApplications(db, u), "2026-11-25");
     expect(s.total).toBe(5);
-    expect(s.byStatus).toMatchObject({ wishlist: 1, applied: 2, interview: 1, rejected: 1, offer: 0 });
+    expect(s.byStatus).toMatchObject({
+      wishlist: 1,
+      applied: 2,
+      interview: 1,
+      rejected: 1,
+      offer: 0,
+    });
     expect(s.responseRate).toBe(50); // 2 responded of 4 submitted
-    expect(s.upcoming.map((x) => [x.company, x.daysLeft])).toEqual([["A", 5], ["W", 10]]);
+    expect(s.upcoming.map((x) => [x.company, x.daysLeft])).toEqual([
+      ["A", 5],
+      ["W", 10],
+    ]);
   });
   it("has no response rate before anything is submitted", () => {
     expect(computeStats([], "2026-11-25").responseRate).toBeNull();
@@ -107,7 +147,12 @@ describe("ics", () => {
   it("writes all-day events only for applications with deadlines", () => {
     const db = freshDb();
     const u = userId(db);
-    createApplication(db, u, { company: "Acme, Inc.", role: "ML; Intern", deadline: "2026-12-31", url: "https://x.test/j" });
+    createApplication(db, u, {
+      company: "Acme, Inc.",
+      role: "ML; Intern",
+      deadline: "2026-12-31",
+      url: "https://x.test/j",
+    });
     createApplication(db, u, { company: "NoDate", role: "r" });
     const ics = buildIcs(listApplications(db, u), stamp);
     expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
@@ -121,7 +166,8 @@ describe("ics", () => {
   it("escapes text and folds long lines at 75 octets without splitting characters", () => {
     expect(escapeIcsText("a\\b;c,d\ne")).toBe("a\\\\b\;c\\,d\\ne");
     const folded = foldLine("SUMMARY:" + "ع".repeat(80));
-    for (const part of folded.split("\r\n")) expect(new TextEncoder().encode(part).length).toBeLessThanOrEqual(75);
+    for (const part of folded.split("\r\n"))
+      expect(new TextEncoder().encode(part).length).toBeLessThanOrEqual(75);
     expect(folded.split("\r\n ").join("")).toBe("SUMMARY:" + "ع".repeat(80));
   });
 });

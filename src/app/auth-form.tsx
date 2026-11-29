@@ -51,16 +51,27 @@ export default function AuthForm({ demoEnabled, lang }: { demoEnabled: boolean; 
           autoComplete={mode === "login" ? "current-password" : "new-password"}
           required
         />
-        <p className="err" role="alert">{error}</p>
+        <p className="err" role="alert">
+          {error}
+        </p>
         <div className="row">
           <button disabled={busy}>{mode === "login" ? t.signIn : t.createAccount}</button>
-          <button type="button" className="secondary" onClick={() => setMode(mode === "login" ? "register" : "login")}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setMode(mode === "login" ? "register" : "login")}
+          >
             {mode === "login" ? t.needAccount : t.haveAccount}
           </button>
           {demoEnabled && (
-            <button type="button" className="secondary" disabled={busy} onClick={() => post("/api/auth/demo")}>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => post("/api/auth/demo")}
+            >
               {t.tryDemo}
-                        </button>
+            </button>
           )}
           <LangSwitch lang={lang} />
         </div>

@@ -31,7 +31,7 @@ them to your calendar as an `.ics` file.
 ## Tech
 
 Next.js 15 (App Router) · React 19 · TypeScript (strict) · SQLite via `better-sqlite3` · Zod · bcryptjs ·
-Vitest · ESLint · GitHub Actions.
+Vitest · ESLint · Prettier · GitHub Actions.
 
 ## Run it
 
@@ -66,6 +66,7 @@ Not verified on a real phone or on iOS.
 
 ```bash
 npm test            # Vitest: 40 tests, in-memory SQLite
+npm run format:check   # Prettier (npm run format fixes it)
 npm run lint
 npm run typecheck
 npm run build

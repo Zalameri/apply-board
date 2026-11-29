@@ -38,8 +38,16 @@ function nextDay(d: string): string {
 
 /** One all-day event per application that has a deadline. `stamp` is injectable for tests. */
 export function buildIcs(apps: Application[], stamp = new Date()): string {
-  const dtstamp = stamp.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//apply-board//EN", "CALSCALE:GREGORIAN"];
+  const dtstamp = stamp
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//apply-board//EN",
+    "CALSCALE:GREGORIAN",
+  ];
   for (const a of apps) {
     if (!a.deadline) continue;
     lines.push(

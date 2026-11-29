@@ -6,7 +6,16 @@ export function freshDb(): Db {
   return openDb(":memory:");
 }
 
-export function req(path: string, init: { method?: string; body?: unknown; cookie?: string; origin?: string; type?: string | null } = {}) {
+export function req(
+  path: string,
+  init: {
+    method?: string;
+    body?: unknown;
+    cookie?: string;
+    origin?: string;
+    type?: string | null;
+  } = {},
+) {
   const headers: Record<string, string> = { host: "localhost:3000" };
   if (init.type !== null) headers["content-type"] = init.type ?? "application/json";
   if (init.cookie) headers.cookie = init.cookie;

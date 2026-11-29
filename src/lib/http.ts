@@ -34,8 +34,12 @@ export function checkCsrf(req: Request): Response | null {
   if (req.method === "GET" || req.method === "HEAD") return null;
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
-  if (origin && host && new URL(origin).host !== host) return json({ error: "Cross-origin request blocked" }, 403);
-  if (!(req.headers.get("content-type") ?? "").includes("application/json") && req.method !== "DELETE") {
+  if (origin && host && new URL(origin).host !== host)
+    return json({ error: "Cross-origin request blocked" }, 403);
+  if (
+    !(req.headers.get("content-type") ?? "").includes("application/json") &&
+    req.method !== "DELETE"
+  ) {
     return json({ error: "Content-Type must be application/json" }, 415);
   }
   return null;
@@ -50,7 +54,8 @@ export async function readJson(req: Request): Promise<unknown> {
 }
 
 export function errorResponse(e: unknown): Response {
-  if (e instanceof AuthError || e instanceof ValidationError) return json({ error: e.message }, e.status);
+  if (e instanceof AuthError || e instanceof ValidationError)
+    return json({ error: e.message }, e.status);
   console.error(e);
   return json({ error: "Server error" }, 500);
 }

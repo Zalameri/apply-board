@@ -36,7 +36,8 @@ function checkLimiter(email: string, now: number) {
   const f = failures.get(email);
   if (f && now - f.first > WINDOW_MS) failures.delete(email);
   const cur = failures.get(email);
-  if (cur && cur.count >= MAX_FAILURES) throw new AuthError("Too many attempts. Try again later.", 429);
+  if (cur && cur.count >= MAX_FAILURES)
+    throw new AuthError("Too many attempts. Try again later.", 429);
 }
 
 function recordFailure(email: string, now: number) {
@@ -51,10 +52,13 @@ export async function register(db: Db, input: unknown): Promise<User> {
   const { email, password } = parsed.data;
   const hash = await bcrypt.hash(password, 12);
   try {
-    const info = db.prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)").run(email, hash);
+    const info = db
+      .prepare("INSERT INTO users (email, password_hash) VALUES (?, ?)")
+      .run(email, hash);
     return { id: Number(info.lastInsertRowid), email, is_demo: false };
   } catch (e) {
-    if (e instanceof Error && /UNIQUE/.test(e.message)) throw new AuthError("Email already registered", 409);
+    if (e instanceof Error && /UNIQUE/.test(e.message))
+      throw new AuthError("Email already registered", 409);
     throw e;
   }
 }
@@ -69,7 +73,9 @@ export async function login(db: Db, input: unknown, now = Date.now()): Promise<U
   checkLimiter(email, now);
   const row = db
     .prepare("SELECT id, email, password_hash, is_demo FROM users WHERE email = ?")
-    .get(email) as { id: number; email: string; password_hash: string; is_demo: number } | undefined;
+    .get(email) as
+    | { id: number; email: string; password_hash: string; is_demo: number }
+    | undefined;
   const ok = await bcrypt.compare(password, row?.password_hash ?? DUMMY_HASH);
   if (!row || !ok) {
     recordFailure(email, now);

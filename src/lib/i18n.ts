@@ -36,7 +36,8 @@ const en = {
   deadlines14: "deadlines in 14 days",
   interviews: "interviews",
   pasteAd: "Paste a job ad",
-  pasteAdHelp: "Company, role, deadline and link are read from the text on the server (no AI key needed). Check them, then add.",
+  pasteAdHelp:
+    "Company, role, deadline and link are read from the text on the server (no AI key needed). Check them, then add.",
   adText: "Job ad text",
   fillFromAd: "Fill the form from this ad",
   checklistTitle: "Your preparation checklist (saved to notes when you add)",
@@ -80,7 +81,8 @@ const ar: Messages = {
   deadlines14: "مواعيد خلال ١٤ يومًا",
   interviews: "مقابلات",
   pasteAd: "الصقي إعلان الوظيفة",
-  pasteAdHelp: "يقرأ الخادم الشركة والوظيفة والموعد والرابط من النص (بدون مفتاح ذكاء اصطناعي). راجعيها ثم أضيفي.",
+  pasteAdHelp:
+    "يقرأ الخادم الشركة والوظيفة والموعد والرابط من النص (بدون مفتاح ذكاء اصطناعي). راجعيها ثم أضيفي.",
   adText: "نص الإعلان",
   fillFromAd: "عبّي النموذج من هذا الإعلان",
   checklistTitle: "قائمة التحضير (تُحفظ في الملاحظات عند الإضافة)",

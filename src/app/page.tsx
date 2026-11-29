@@ -11,5 +11,10 @@ export default async function Home() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (userFromToken(getDb(), token)) redirect("/board");
-  return <AuthForm demoEnabled={process.env.ENABLE_DEMO !== "0"} lang={normalizeLang(jar.get(LANG_COOKIE)?.value)} />;
+  return (
+    <AuthForm
+      demoEnabled={process.env.ENABLE_DEMO !== "0"}
+      lang={normalizeLang(jar.get(LANG_COOKIE)?.value)}
+    />
+  );
 }

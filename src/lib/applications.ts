@@ -13,7 +13,16 @@ export class ValidationError extends Error {
 
 const COLUMNS = "id, company, role, status, deadline, url, notes, created_at, updated_at";
 
-function parse<T>(schema: { safeParse: (v: unknown) => { success: boolean; data?: T; error?: { issues: { message: string; path: PropertyKey[] }[] } } }, input: unknown): T {
+function parse<T>(
+  schema: {
+    safeParse: (v: unknown) => {
+      success: boolean;
+      data?: T;
+      error?: { issues: { message: string; path: PropertyKey[] }[] };
+    };
+  },
+  input: unknown,
+): T {
   const r = schema.safeParse(input);
   if (!r.success) {
     const i = r.error!.issues[0];
@@ -24,7 +33,9 @@ function parse<T>(schema: { safeParse: (v: unknown) => { success: boolean; data?
 
 export function listApplications(db: Db, userId: number): Application[] {
   return db
-    .prepare(`SELECT ${COLUMNS} FROM applications WHERE user_id = ? ORDER BY deadline IS NULL, deadline, id`)
+    .prepare(
+      `SELECT ${COLUMNS} FROM applications WHERE user_id = ? ORDER BY deadline IS NULL, deadline, id`,
+    )
     .all(userId) as Application[];
 }
 
@@ -47,7 +58,12 @@ export function createApplication(db: Db, userId: number, input: unknown): Appli
 const PATCHABLE = ["company", "role", "status", "deadline", "url", "notes"] as const;
 
 /** Returns undefined when the application does not exist or belongs to someone else. */
-export function updateApplication(db: Db, userId: number, id: number, input: unknown): Application | undefined {
+export function updateApplication(
+  db: Db,
+  userId: number,
+  id: number,
+  input: unknown,
+): Application | undefined {
   const patch = parse(applicationPatch, input) as Record<string, unknown>;
   const keys = PATCHABLE.filter((k) => patch[k] !== undefined);
   if (keys.length === 0) throw new ValidationError("input: nothing to update");
@@ -55,13 +71,17 @@ export function updateApplication(db: Db, userId: number, id: number, input: unk
   const sets = keys.map((k) => `${k} = ?`).join(", ");
   const values = keys.map((k) => patch[k] ?? null);
   const info = db
-    .prepare(`UPDATE applications SET ${sets}, updated_at = datetime('now') WHERE id = ? AND user_id = ?`)
+    .prepare(
+      `UPDATE applications SET ${sets}, updated_at = datetime('now') WHERE id = ? AND user_id = ?`,
+    )
     .run(...values, id, userId);
   return info.changes ? getApplication(db, userId, id) : undefined;
 }
 
 export function deleteApplication(db: Db, userId: number, id: number): boolean {
-  return db.prepare("DELETE FROM applications WHERE id = ? AND user_id = ?").run(id, userId).changes > 0;
+  return (
+    db.prepare("DELETE FROM applications WHERE id = ? AND user_id = ?").run(id, userId).changes > 0
+  );
 }
 
 export interface Stats {
